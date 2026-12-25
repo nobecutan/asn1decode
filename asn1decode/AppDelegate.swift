@@ -30,11 +30,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
-        print ("File open func called!" + filename);
-        
-        let rootViewController = NSApplication.shared.mainWindow?.windowController?.contentViewController as! ViewController
-        rootViewController.docToLoad = filename
-        return true
+        // Not mainWindow: that is nil while the app is hidden or inactive
+        let viewController = sender.windows.lazy.compactMap { $0.contentViewController as? ViewController }.first
+        viewController?.docToLoad = URL(fileURLWithPath: filename)
+        return viewController != nil
     }
 
 }
