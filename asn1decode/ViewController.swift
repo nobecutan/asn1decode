@@ -34,6 +34,17 @@ class ViewController: NSViewController, WKUIDelegate, WKNavigationDelegate {
         }
     }
     
+    // The window only shows the bundled page, everything else belongs in the browser.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url, !url.isFileURL else {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(.cancel)
+        NSWorkspace.shared.open(url)
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         isPageLoaded = true
         decodeDocument()
